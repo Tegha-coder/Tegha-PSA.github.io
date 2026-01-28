@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kabuwol Motors - Wireframes</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f5f5f5; padding: 20px; }
+        .wireframe-container { max-width: 1200px; margin: 0 auto; }
+        .wireframe { background: white; margin: 30px 0; padding: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .wireframe h2 { color: #2563eb; margin-bottom: 20px; }
+        .wireframe-box { background: #e0e7ff; border: 2px solid #2563eb; padding: 15px; margin: 10px 0; border-radius: 4px; min-height: 60px; display: flex; align-items: center; font-weight: bold; color: #1e40af; }
+        .wireframe-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
+        .wireframe-grid .wireframe-box { min-height: 150px; }
+        .section-label { font-size: 12px; color: #666; margin-bottom: 5px; }
+        .header { background: #2563eb; color: white; padding: 15px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; }
+        .nav-items { display: flex; gap: 20px; color: white; }
+        footer { text-align: center; margin-top: 40px; color: #666; }
+    </style>
+</head>
+<body>
+    <div class="wireframe-container">
+        <h1>🚗 Kabuwol Motors - MVP Wireframes</h1>
+        
+        <!-- HOME PAGE -->
+        <div class="wireframe">
+            <h2>1. Home Page</h2>
+            <div class="header">
+                <div>KABUWOL MOTORS</div>
+                <div class="nav-items">
+                    <span>Home</span>
+                    <span>Inventory</span>
+                    <span>Contact</span>
+                    <span>Login</span>
+                </div>
+            </div>
+            <div class="wireframe-box" style="height: 150px; background: linear-gradient(135deg, #2563eb, #1e40af); color: white; flex-direction: column; justify-content: center;">
+                HERO SECTION - Find Your Vehicle | Browse Now Button
+            </div>
+            <div style="margin-top: 20px;">
+                <div class="section-label">Featured Vehicles (3 cards)</div>
+                <div class="wireframe-grid">
+                    <div class="wireframe-box"><img src="https://images.unsplash.com/photo-1552820728-8ac41f1ce891?w=300&h=200&fit=crop" alt="Vehicle 1" style="width: 100%; height: 100%; object-fit: cover; border-radius: 4px;"></div>
+                    <div class="wireframe-box"><img src="https://images.unsplash.com/photo-1553882900-d174edf69280?w=300&h=200&fit=crop" alt="Vehicle 2" style="width: 100%; height: 100%; object-fit: cover; border-radius: 4px;"></div>
+                    <div class="wireframe-box"><img src="https://images.unsplash.com/photo-1500595046891-2d9afc5a314c?w=300&h=200&fit=crop" alt="Vehicle 3" style="width: 100%; height: 100%; object-fit: cover; border-radius: 4px;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- INVENTORY PAGE -->
+        <div class="wireframe">
+            <h2>2. Inventory Page</h2>
+            <div class="header">
+                <div>KABUWOL MOTORS</div>
+                <div class="nav-items">
+                    <span>Home</span>
+                    <span>Inventory</span>
+                    <span>Contact</span>
+                    <span>Login</span>
+                </div>
+            </div>
+            <div style="margin-top: 20px;">
+                <div class="section-label">Search & Filters</div>
+                <div class="wireframe-box">Search Box | Make Filter | Type Filter | Price Range | Year Filter</div>
+            </div>
+            <div style="margin-top: 20px;">
+                <div class="section-label">Vehicle Listings Grid</div>
+                <div class="wireframe-grid">
+                    <div class="wireframe-box"><img src="https://images.unsplash.com/photo-1552820728-8ac41f1ce891?w=300&h=200&fit=crop" alt="Car 1" style="width: 100%; height: 100%; object-fit: cover; border-radius: 4px;"></div>
+                    <div class="wireframe-box"><img src="https://images.unsplash.com/photo-1553882900-d174edf69280?w=300&h=200&fit=crop" alt="Car 2" style="width: 100%; height: 100%; object-fit: cover; border-radius: 4px;"></div>
+                    <div class="wireframe-box"><img src="https://images.unsplash.com/photo-1500595046891-2d9afc5a314c?w=300&h=200&fit=crop" alt="Car 3" style="width: 100%; height: 100%; object-fit: cover; border-radius: 4px;"></div>
+                    <div class="wireframe-box"><img src="https://images.unsplash.com/photo-1552820728-8ac41f1ce891?w=300&h=200&fit=crop" alt="Car 4" style="width: 100%; height: 100%; object-fit: cover; border-radius: 4px;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VEHICLE DETAILS MODAL -->
+        <div class="wireframe">
+            <h2>3. Vehicle Details Modal</h2>
+            <div class="wireframe-box" style="background: #f0f0f0; flex-direction: column; min-height: auto;">
+                <div style="margin-bottom: 15px; border-bottom: 1px solid #ccc; padding-bottom: 10px;">
+                    X (Close Button) | Vehicle Name | Year
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <div class="wireframe-box"><img src="https://images.unsplash.com/photo-1552820728-8ac41f1ce891?w=400&h=300&fit=crop" alt="Vehicle Image" style="width: 100%; height: 100%; object-fit: cover; border-radius: 4px;"></div>
+                    <div>
+                        <div class="wireframe-box" style="margin-bottom: 10px;">Price: $XX,XXX</div>
+                        <div class="wireframe-box" style="margin-bottom: 10px;">Mileage | Color | Type</div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                            <div class="wireframe-box">Purchase</div>
+                            <div class="wireframe-box">Test Drive</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CONTACT PAGE -->
+        <div class="wireframe">
+            <h2>4. Contact Page</h2>
+            <div class="header">
+                <div>KABUWOL MOTORS</div>
+                <div class="nav-items">
+                    <span>Home</span>
+                    <span>Inventory</span>
+                    <span>Contact</span>
+                    <span>Login</span>
+                </div>
+            </div>
+            <div style="margin-top: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div>
+                    <div class="section-label">Contact Form</div>
+                    <div class="wireframe-box" style="flex-direction: column;">Name Field | Email Field | Message | Send Button</div>
+                </div>
+                <div>
+                    <div class="section-label">Contact Info</div>
+                    <div class="wireframe-box" style="flex-direction: column;">Phone | Email | Address | Hours</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- LOGIN MODAL -->
+        <div class="wireframe">
+            <h2>5. Login/Register Modal</h2>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div>
+                    <div class="section-label">Login</div>
+                    <div class="wireframe-box" style="flex-direction: column;">Email Field | Password Field | Login Button</div>
+                </div>
+                <div>
+                    <div class="section-label">Register</div>
+                    <div class="wireframe-box" style="flex-direction: column;">Name Field | Email Field | Password Field | Register Button</div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>MVP includes: Home, Inventory Search/Filter, Vehicle Details, Contact Form, User Auth</p>
+            <p>Generated: January 20, 2026</p>
+        </footer>
+    </div>
+</body>
+</html>

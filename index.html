@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kabuwol Motors</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="navbar">
+        <div class="container">
+            <h1 onclick="navigateTo('home')" style="cursor:pointer">🚗 Kabuwol Motors</h1>
+            <nav class="nav-menu">
+                <a href="#" onclick="navigateTo('home'); return false" class="nav-link">Home</a>
+                <a href="#" onclick="navigateTo('inventory'); return false" class="nav-link">Inventory</a>
+                <a href="#" onclick="navigateTo('contact'); return false" class="nav-link">Contact</a>
+                <button id="loginBtn" class="btn-primary" style="margin-left:auto">Login</button>
+            </nav>
+        </div>
+    </header>
+
+    <div id="userPanel" class="user-panel hidden">
+        <span id="userGreeting"></span>
+        <button id="logoutBtn" class="btn-secondary">Logout</button>
+    </div>
+
+    <div class="page-container">
+        <section id="page-home" class="page">
+            <div class="hero">
+                <h2>Find Your Perfect Vehicle</h2>
+                <p>Browse quality cars, trucks, and SUVs</p>
+                <button class="btn-primary" onclick="navigateTo('inventory')">Browse Now</button>
+            </div>
+            <div class="container" style="padding: 3rem 0">
+                <h3>Featured Vehicles</h3>
+                <div id="featuredVehicles" class="vehicle-grid"></div>
+            </div>
+        </section>
+
+        <section id="page-inventory" class="page hidden">
+            <div class="container">
+                <h2>Vehicle Inventory</h2>
+                <div class="filters">
+                    <input type="text" id="searchInput" placeholder="Search..." class="search-input">
+                    <select id="makeFilter" class="filter-select">
+                        <option value="">All Makes</option>
+                        <option value="Toyota">Toyota</option>
+                        <option value="Honda">Honda</option>
+                        <option value="Ford">Ford</option>
+                        <option value="BMW">BMW</option>
+                        <option value="Mercedes">Mercedes</option>
+                        <option value="Chevrolet">Chevrolet</option>
+                    </select>
+                    <select id="typeFilter" class="filter-select">
+                        <option value="">All Types</option>
+                        <option value="Sedan">Sedan</option>
+                        <option value="SUV">SUV</option>
+                        <option value="Truck">Truck</option>
+                        <option value="Coupe">Coupe</option>
+                    </select>
+                    <input type="range" id="priceFilter" min="0" max="100000" step="5000" value="100000">
+                    <span id="priceDisplay">Max: $100,000</span>
+                </div>
+                <div id="vehiclesContainer" class="vehicle-grid"></div>
+            </div>
+        </section>
+
+        <section id="page-contact" class="page hidden">
+            <div class="container">
+                <h2>Contact Us</h2>
+                <div class="contact-grid">
+                    <div>
+                        <h3>Send Message</h3>
+                        <form id="contactForm">
+                            <input type="text" placeholder="Your Name" required class="form-input">
+                            <input type="email" placeholder="Email" required class="form-input">
+                            <textarea placeholder="Message" rows="4" required class="form-input"></textarea>
+                            <button type="submit" class="btn-primary">Send</button>
+                        </form>
+                    </div>
+                    <div>
+                        <h3>Info</h3>
+                        <p><b>Phone:</b> +234 814-818-1693</p>
+                        <p><b>Email:</b> sales@kabuwolmotors.com</p>
+                        <p><b>Hours:</b> Mon-Fri 9AM-6PM</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div id="vehicleModal" class="modal hidden">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModals()">✕</button>
+            <div id="vehicleDetailsContent"></div>
+        </div>
+    </div>
+
+    <div id="authModal" class="modal hidden">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModals()">✕</button>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px">
+                <div>
+                    <h3>Login</h3>
+                    <input type="email" id="loginEmail" placeholder="Email" class="form-input">
+                    <input type="password" id="loginPassword" placeholder="Password" class="form-input">
+                    <button onclick="handleLogin()" class="btn-primary">Login</button>
+                </div>
+                <div>
+                    <h3>Register</h3>
+                    <input type="text" id="regUser" placeholder="Name" class="form-input">
+                    <input type="email" id="regEmail" placeholder="Email" class="form-input">
+                    <input type="password" id="regPass" placeholder="Password" class="form-input">
+                    <button onclick="handleRegister()" class="btn-primary">Register</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color:white; text-align:center; padding:20px; margin-top:3rem; border-top: 2px solid #334155;">
+        <p>&copy; 2026 Kabuwol Motors. All rights reserved.</p>
+    </footer>
+
+    <script src="classes.js"></script>
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
+
