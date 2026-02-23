@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="48" viewBox="0 0 320 96" aria-hidden="true">
+  <defs>
+    <linearGradient id="g" x1="0" x2="1">
+      <stop offset="0" stop-color="#0e4fb8"/>
+      <stop offset="1" stop-color="#08a6a1"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="96" rx="14" fill="none" />
+  <g transform="translate(8,12)">
+    <circle cx="36" cy="36" r="28" fill="url(#g)" />
+    <text x="36" y="44" font-family="Inter, Arial, sans-serif" font-weight="700" font-size="34" text-anchor="middle" fill="white">RH</text>
+  </g>
+  <g transform="translate(84,40)">
+    <text x="0" y="-6" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="28" fill="#071129">Recruitment</text>
+    <text x="0" y="22" font-family="Inter, Arial, sans-serif" font-weight="600" font-size="20" fill="#0f766e">Hub</text>
+  </g>
+</svg>

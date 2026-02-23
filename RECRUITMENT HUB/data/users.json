@@ -1,0 +1,49 @@
+[
+  {
+    "_id": "1771836232811377",
+    "name": "kenny",
+    "email": "kennyhope94@gmail.com",
+    "paymentStatus": "approved",
+    "role": "user",
+    "active": true,
+    "createdAt": "2026-02-23T08:43:52.811Z",
+    "password": "123456",
+    "registeredAt": "2026-02-23T08:58:54.647Z"
+  },
+  {
+    "_id": "1771835072845993",
+    "name": "daniel",
+    "email": "teghahope441@gmail.com",
+    "paymentStatus": "approved",
+    "role": "admin",
+    "active": true,
+    "createdAt": "2026-02-23T08:24:32.951Z"
+  },
+  {
+    "_id": "1771833219617253",
+    "name": "jayjay",
+    "email": "casma@gmail.com",
+    "paymentStatus": "approved",
+    "role": "user",
+    "active": true,
+    "createdAt": "2026-02-23T07:53:39.641Z"
+  },
+  {
+    "_id": "1771832580035606",
+    "name": "micheal",
+    "email": "hopetegha@gmail.com",
+    "paymentStatus": "reviewing",
+    "role": "user",
+    "active": true,
+    "createdAt": "2026-02-23T07:43:00.035Z"
+  },
+  {
+    "_id": "1771831487250204",
+    "name": "Browser Test",
+    "email": "browser-test@example.com",
+    "paymentStatus": "reviewing",
+    "role": "user",
+    "active": true,
+    "createdAt": "2026-02-23T07:24:47.250Z"
+  }
+]

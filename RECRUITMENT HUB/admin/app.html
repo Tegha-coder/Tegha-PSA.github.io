@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link rel="stylesheet" href="/css/styles.css">
+    <title>Admin — Recruitment Hub</title>
+</head>
+<body>
+    <div id="mockBanner" style="display:none;background:#fffbeb;border:1px solid #fde68a;padding:10px;text-align:center;color:#92400e;font-weight:600">Mock Mode — running against local mock server</div>
+    <header class="site-header">
+        <div class="container">
+            <div class="brand"><img src="/assets/logo.svg" alt="Recruitment Hub logo"><h1>Recruitment Hub — Admin</h1></div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="card">
+            <h2>Admin Dashboard</h2>
+            <p class="muted">Manage applicants, payments, and user accounts. Actions are restricted to admins.</p>
+            <div style="margin-top:12px;display:flex;gap:12px;align-items:center">
+                <button id="refreshBtn" class="btn">Refresh</button>
+                <button id="exportBtn" class="btn">Export CSV</button>
+                <select id="roleFilter" style="padding:10px;border-radius:8px;border:1px solid #e6eef6">
+                    <option value="">All roles</option>
+                    <option value="user">User</option>
+                    <option value="admin">Admin</option>
+                </select>
+                <select id="statusFilter" style="padding:10px;border-radius:8px;border:1px solid #e6eef6">
+                    <option value="">All status</option>
+                    <option value="pending">Pending</option>
+                    <option value="reviewing">Reviewing</option>
+                    <option value="approved">Approved</option>
+                </select>
+                <input id="searchInput" placeholder="Search by name or email" style="padding:10px;border-radius:8px;border:1px solid #e6eef6;flex:1" />
+            </div>
+
+            <div style="margin-top:14px;overflow:auto">
+                <table id="usersTable" style="width:100%;border-collapse:collapse">
+                    <thead>
+                        <tr style="text-align:left;border-bottom:1px solid #e6eef6">
+                            <th style="padding:10px">Name</th>
+                            <th style="padding:10px">Email</th>
+                            <th style="padding:10px">Status</th>
+                            <th style="padding:10px">Role</th>
+                            <th style="padding:10px">Active</th>
+                            <th style="padding:10px">Created</th>
+                            <th style="padding:10px">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersBody"></tbody>
+                </table>
+                <div style="display:flex;gap:8px;align-items:center;margin-top:8px">
+                    <button id="prevPage" class="btn">Prev</button>
+                    <div id="pageInfo" style="margin-left:6px;color:#6b7280">Page <span id="pageNum">1</span></div>
+                    <button id="nextPage" class="btn">Next</button>
+                    <select id="pageLimit" style="margin-left:auto;padding:8px;border-radius:8px;border:1px solid #e6eef6">
+                        <option value="10">10</option>
+                        <option value="30" selected>30</option>
+                        <option value="100">100</option>
+                    </select>
+                </div>
+                <section id="auditsSection" style="margin-top:18px;display:none">
+                    <h3>Audit Log</h3>
+                    <div id="auditsList" style="max-height:240px;overflow:auto;border:1px solid #eef2f7;padding:8px;border-radius:8px;background:#fff"></div>
+                </section>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container"><p class="muted">Admin panel — secured</p></div>
+    </footer>
+
+    <script>
+        // detect mock server and show banner
+        (async function(){
+            try{
+                const API_BASE = (location.port === '5500') ? 'http://localhost:3000' : '';
+                const res = await fetch((API_BASE || '') + '/__mock__');
+                if(!res.ok) return;
+                const j = await res.json(); if(j && j.mock){ document.getElementById('mockBanner').style.display = 'block'; }
+            }catch(e){}
+        })();
+
+    // admin app expects a JWT stored in localStorage 'admin_token'
+    const usersBody = document.getElementById('usersBody');
+    const searchInput = document.getElementById('searchInput');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const exportBtn = document.getElementById('exportBtn');
+    const roleFilter = document.getElementById('roleFilter');
+    const statusFilter = document.getElementById('statusFilter');
+    const prevPage = document.getElementById('prevPage');
+    const nextPage = document.getElementById('nextPage');
+    const pageNum = document.getElementById('pageNum');
+    const pageLimit = document.getElementById('pageLimit');
+    const auditsSection = document.getElementById('auditsSection');
+    const auditsList = document.getElementById('auditsList');
+
+    function isoDate(d){ try { return new Date(d).toLocaleString(); } catch(e){ return d; } }
+    const API_BASE = (location.port === '5500') ? 'http://localhost:3000' : '';
+
+    function rowForUser(u){
+        const tr = document.createElement('tr');
+        tr.dataset.id = u._id;
+        tr.innerHTML = `
+            <td style="padding:10px">${u.name || '-'}</td>
+            <td style="padding:10px">${u.email}</td>
+            <td style="padding:10px">${u.paymentStatus}</td>
+            <td style="padding:10px">${u.role || 'user'}</td>
+            <td style="padding:10px">${u.active ? 'Yes' : 'No'}</td>
+            <td style="padding:10px">${isoDate(u.createdAt)}</td>
+            <td style="padding:10px">
+                <button class="btn approveBtn" data-id="${u._id}">Approve</button>
+                <button class="btn roleBtn" data-id="${u._id}">${u.role==='admin' ? 'Revoke Admin' : 'Make Admin'}</button>
+                <button class="btn toggleActiveBtn" data-id="${u._id}">${u.active ? 'Deactivate' : 'Activate'}</button>
+                <button class="btn deleteBtn" data-id="${u._id}" style="background:#dc2626;margin-left:6px">Delete</button>
+            </td>
+        `;
+        return tr;
+    }
+
+    let currentPage = 1;
+    async function loadAll(){
+        const token = localStorage.getItem('admin_token');
+        if (!token) return window.location.href = '/admin';
+        const limit = pageLimit.value || 30;
+        const role = roleFilter.value;
+        const status = statusFilter.value;
+        const q = new URLSearchParams({ page: currentPage, limit, role, paymentStatus: status, search: searchInput.value || '' });
+        const res = await fetch(API_BASE + '/api/users?'+q.toString(), { headers: { 'Authorization':'Bearer '+token } })
+        if (res.status === 401 || res.status === 403) { localStorage.removeItem('admin_token'); return window.location.href = '/admin'; }
+        if (!res.ok) {
+            const body = await res.text().catch(()=>'');
+            alert('Failed to load users: ' + res.status + ' ' + body);
+            return;
+        }
+        const data = await res.json();
+        usersBody.innerHTML = '';
+        (data.users||[]).forEach(u => usersBody.appendChild(rowForUser(u)));
+        pageNum.innerText = data.page || currentPage;
+        attachButtons();
+    }
+
+    function attachButtons(){
+        const token = localStorage.getItem('admin_token');
+        document.querySelectorAll('.approveBtn').forEach(btn=> btn.onclick = async (e)=>{
+            const id = e.target.dataset.id;
+            const r = await fetch(API_BASE + '/api/payments/'+id+'/approve', { method:'PUT', headers: { 'Authorization':'Bearer '+token }})
+            if (!r.ok) { alert('Approve failed: ' + r.status); return; }
+            loadAll();
+        });
+        document.querySelectorAll('.roleBtn').forEach(btn=> btn.onclick = async (e)=>{
+            const id = e.target.dataset.id;
+            const row = e.target.closest('tr');
+            const currentRole = row.children[3].innerText.trim();
+            const newRole = currentRole === 'admin' ? 'user' : 'admin';
+            const r = await fetch(API_BASE + '/api/users/'+id, { method:'PUT', headers: { 'Content-Type':'application/json','Authorization':'Bearer '+token }, body: JSON.stringify({ role: newRole }) })
+            if (!r.ok) { alert('Role update failed: ' + r.status); return; }
+            loadAll();
+        });
+        document.querySelectorAll('.toggleActiveBtn').forEach(btn=> btn.onclick = async (e)=>{
+            const id = e.target.dataset.id;
+            const row = e.target.closest('tr');
+            const isActive = row.children[4].innerText.trim() === 'Yes';
+            const r = await fetch(API_BASE + '/api/users/'+id, { method:'PUT', headers: { 'Content-Type':'application/json','Authorization':'Bearer '+token }, body: JSON.stringify({ active: !isActive }) })
+            if (!r.ok) { alert('Update failed: ' + r.status); return; }
+            loadAll();
+        });
+        document.querySelectorAll('.deleteBtn').forEach(btn=> btn.onclick = async (e)=>{
+            if (!confirm('Delete this user?')) return;
+            const id = e.target.dataset.id;
+            const r = await fetch(API_BASE + '/api/users/'+id, { method:'DELETE', headers: { 'Authorization':'Bearer '+token } })
+            if (!r.ok) { alert('Delete failed: ' + r.status); return; }
+            loadAll();
+        });
+    }
+
+    // Search filter
+    searchInput.addEventListener('input', ()=>{
+        const q = searchInput.value.toLowerCase().trim();
+        document.querySelectorAll('#usersBody tr').forEach(tr=>{
+            const name = tr.children[0].innerText.toLowerCase();
+            const email = tr.children[1].innerText.toLowerCase();
+            tr.style.display = (name.includes(q) || email.includes(q)) ? '' : 'none';
+        });
+    });
+
+    refreshBtn.addEventListener('click', ()=> loadAll());
+
+    exportBtn.addEventListener('click', async ()=>{
+        const token = localStorage.getItem('admin_token'); if (!token) return window.location.href = '/admin';
+        const role = roleFilter.value; const status = statusFilter.value; const search = searchInput.value || '';
+        const q = new URLSearchParams({ role, paymentStatus: status, search });
+        const res = await fetch(API_BASE + '/api/users/export?'+q.toString(), { headers: { 'Authorization':'Bearer '+token } })
+        if (!res.ok) return alert('Export failed');
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url; a.download = 'users_export.csv'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    });
+
+    prevPage.addEventListener('click', ()=>{ if (currentPage>1) { currentPage--; loadAll(); } });
+    nextPage.addEventListener('click', ()=>{ currentPage++; loadAll(); });
+    pageLimit.addEventListener('change', ()=>{ currentPage = 1; loadAll(); });
+
+    // audits
+    async function loadAudits(){
+        const token = localStorage.getItem('admin_token'); if (!token) return;
+        const res = await fetch(API_BASE + '/api/audits?page=1&limit=50', { headers: { 'Authorization':'Bearer '+token } })
+        if (!res.ok) return;
+        const data = await res.json();
+        auditsList.innerHTML = '';
+        (data.audits||[]).forEach(a=>{
+            const d = document.createElement('div');
+            d.style.padding = '8px'; d.style.borderBottom = '1px solid #eef2f7';
+            d.innerText = `${new Date(a.createdAt).toLocaleString()} — ${a.actor} — ${a.action} — ${a.targetType}(${a.targetId}) ${JSON.stringify(a.details)}`;
+            auditsList.appendChild(d);
+        });
+    }
+
+    // toggle audits view when pressing roleFilter + statusFilter together (quick):
+    roleFilter.addEventListener('dblclick', ()=>{ auditsSection.style.display = auditsSection.style.display === 'none' ? 'block' : 'none'; if (auditsSection.style.display === 'block') loadAudits(); });
+
+    // SSE for live updates
+    function startSSE(){
+        const token = localStorage.getItem('admin_token');
+        if (!token) return;
+        const es = new EventSource(API_BASE + '/api/payments/stream?token='+encodeURIComponent(token))
+        es.addEventListener('payment:new', (e)=>{ const data = JSON.parse(e.data); loadAll(); });
+        es.addEventListener('payment:approved', (e)=>{ const data = JSON.parse(e.data); loadAll(); });
+        es.addEventListener('user:deleted', (e)=>{ loadAll(); });
+        es.onerror = ()=>{ es.close(); setTimeout(startSSE,3000); };
+    }
+
+    // initialize
+    loadAll(); startSSE();
+    </script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="css/styles.css">
+    <title>User Dashboard</title>
+</head>
+<body>
+    <header class="site-header">
+        <div class="container">
+            <div class="brand"><img src="images/logo.svg" alt="brand"><h1>Recruitment Hub</h1></div>
+            <nav class="main-nav"><a href="index.html">Home</a><a href="register.html">Apply</a></nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="card">
+            <h2>Your Progress</h2>
+            <div id="progressRecord" class="muted">Loading...</div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container"><p class="muted">Contact support: info@company.com</p></div>
+    </footer>
+
+    <script src="js/scripts.js"></script>
+    <script>
+    // Protect dashboard: only allow if user is signed in and registered
+    (function() {
+        const token = localStorage.getItem('user_token');
+        if (!token) {
+            window.location.href = '/index.html#login';
+            return;
+        }
+        // Optionally, check registration status via API
+        const API_BASE = (location.port === '5500') ? 'http://localhost:3000' : '';
+        fetch(API_BASE + '/api/user/profile', {
+            headers: { 'Authorization': 'Bearer ' + token }
+        })
+        .then(res => res.json())
+        .then(profile => {
+            if (!profile || profile.status !== 'registered') {
+                window.location.href = '/index.html#login';
+            }
+        })
+        .catch(() => {
+            window.location.href = '/index.html#login';
+        });
+    })();
+    </script>
+</body>
+</html>

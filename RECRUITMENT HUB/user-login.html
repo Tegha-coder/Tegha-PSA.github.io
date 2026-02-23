@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="css/styles.css">
+    <title>User Login — Recruitment Hub</title>
+</head>
+<body>
+    <header class="site-header">
+        <div class="container">
+            <div class="brand"><img src="images/logo.svg" alt="Recruitment Hub logo"><h1>Recruitment Hub</h1></div>
+            <nav class="main-nav"><a href="/">Home</a></nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="grid" style="max-width:520px;margin:40px auto">
+            <section class="card">
+                <h2>User Login</h2>
+                <p class="muted">Sign in to view your dashboard and updates.</p>
+                <form id="loginForm">
+                    <input type="email" id="loginEmail" placeholder="your@email.com" required>
+                    <input type="password" id="loginPassword" placeholder="Password" required>
+                    <button type="submit" class="btn">Sign In</button>
+                </form>
+                <p id="loginMsg" class="muted" style="margin-top:12px;color:#dc2626"></p>
+                <hr style="margin:16px 0;border:none;border-top:1px solid #e6eef6">
+                <p class="muted">Don't have an account? <a href="/payment.html">Start with payment</a></p>
+            </section>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container"><p class="muted">© Recruitment Hub</p></div>
+    </footer>
+
+    <script>
+    const API_BASE = (location.port === '5500') ? 'http://localhost:3000' : '';
+    
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('loginEmail').value.trim();
+        const password = document.getElementById('loginPassword').value;
+        const msg = document.getElementById('loginMsg');
+        
+        try {
+            const res = await fetch(API_BASE + '/api/user/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
+            
+            if (!res.ok) {
+                const j = await res.json().catch(() => ({ error: 'Login failed' }));
+                msg.innerText = j.error || 'Login failed';
+                msg.style.color = '#dc2626';
+                return;
+            }
+            
+            const data = await res.json();
+            localStorage.setItem('user_token', data.token);
+            localStorage.setItem('user_email', email);
+            localStorage.setItem('user_id', data.userId);
+            msg.innerText = 'Signing in...';
+            msg.style.color = '#16a34a';
+            setTimeout(() => window.location.href = '/user-dashboard.html', 800);
+        } catch (err) {
+            msg.innerText = 'Network error: ' + err.message;
+            msg.style.color = '#dc2626';
+        }
+    });
+    </script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="css/styles.css">
+    <title>Dashboard — Recruitment Hub</title>
+</head>
+<body>
+    <header class="site-header">
+        <div class="container">
+            <div class="brand"><img src="images/logo.svg" alt="Recruitment Hub logo"><h1>Recruitment Hub — Dashboard</h1></div>
+            <nav class="main-nav">
+                <a href="/">Home</a>
+                <a href="#" id="logoutBtn" style="color:#dc2626">Logout</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="grid">
+            <div>
+                <section class="card">
+                    <h2>Your Account</h2>
+                    <div style="background:#f3f4f6;padding:12px;border-radius:8px;margin-bottom:12px">
+                        <p><strong>Name:</strong> <span id="profileName">—</span></p>
+                        <p><strong>Email:</strong> <span id="profileEmail">—</span></p>
+                        <p><strong>Status:</strong> <span id="profileStatus" style="color:#16a34a;font-weight:600">—</span></p>
+                        <p><strong>Registered:</strong> <span id="profileRegistered">—</span></p>
+                        <p><strong>Payment Status:</strong> <span id="profilePayment" style="color:#eab308;font-weight:600">—</span></p>
+                    </div>
+                </section>
+
+                <section class="card" style="margin-top:18px">
+                    <h2>Updates</h2>
+                    <div id="updatesList" style="max-height:300px;overflow:auto">
+                        <p class="muted">Loading updates...</p>
+                    </div>
+                </section>
+            </div>
+
+            <aside>
+                <div class="card">
+                    <h3>Help</h3>
+                    <p class="muted">Your dashboard shows your account status and any updates from the admin team.</p>
+                    <div class="notice" id="statusNotice" style="display:none;margin-top:12px">
+                        <strong id="noticeTitle">Update</strong>: <span id="noticeText"></span>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container"><p class="muted">© Recruitment Hub</p></div>
+    </footer>
+
+    <script>
+    const API_BASE = (location.port === '5500') ? 'http://localhost:3000' : '';
+    
+    // Check if user is logged in
+    (function(){
+        const token = localStorage.getItem('user_token');
+        const email = localStorage.getItem('user_email');
+        if (!token || !email) {
+            window.location.href = '/user-login.html';
+            return;
+        }
+        loadProfile(email);
+        setupLogout();
+        startStatusPolling(email);
+    })();
+
+    async function loadProfile(email) {
+        try {
+            const res = await fetch(API_BASE + '/api/user/profile?email=' + encodeURIComponent(email));
+            if (!res.ok) {
+                alert('Failed to load profile');
+                return;
+            }
+            const user = await res.json();
+            document.getElementById('profileName').innerText = user.name || '—';
+            document.getElementById('profileEmail').innerText = user.email;
+            document.getElementById('profilePayment').innerText = (user.paymentStatus || 'pending').toUpperCase();
+            document.getElementById('profileStatus').innerText = user.registeredAt ? 'REGISTERED' : 'PENDING REGISTRATION';
+            if (user.registeredAt) {
+                document.getElementById('profileRegistered').innerText = new Date(user.registeredAt).toLocaleString();
+            }
+            updateStatusNotice(user);
+        } catch (err) {
+            console.error('Failed to load profile', err);
+        }
+    }
+
+    function updateStatusNotice(user) {
+        const notice = document.getElementById('statusNotice');
+        const title = document.getElementById('noticeTitle');
+        const text = document.getElementById('noticeText');
+        
+        if (user.paymentStatus === 'approved' && !user.registeredAt) {
+            notice.style.display = 'block';
+            title.innerText = 'Payment Approved!';
+            text.innerText = 'Your payment has been approved. You can now complete your registration by creating your account.';
+        } else if (user.paymentStatus === 'reviewing') {
+            notice.style.display = 'block';
+            title.innerText = 'Awaiting Approval';
+            text.innerText = 'Your payment is being reviewed by our admin team. You will be notified once it is approved.';
+        } else if (user.paymentStatus === 'approved' && user.registeredAt) {
+            notice.style.display = 'block';
+            title.innerText = 'Welcome!';
+            text.innerText = 'Your account is fully set up and ready to go.';
+        }
+    }
+
+    async function startStatusPolling(email) {
+        setInterval(async () => {
+            try {
+                const res = await fetch(API_BASE + '/api/user/profile?email=' + encodeURIComponent(email));
+                if (res.ok) {
+                    const user = await res.json();
+                    updateStatusNotice(user);
+                }
+            } catch (err) {
+                console.error('Status polling failed', err);
+            }
+        }, 5000);
+    }
+
+    function setupLogout() {
+        document.getElementById('logoutBtn').addEventListener('click', (e) => {
+            e.preventDefault();
+            localStorage.removeItem('user_token');
+            localStorage.removeItem('user_email');
+            localStorage.removeItem('user_id');
+            window.location.href = '/';
+        });
+    }
+    </script>
+</body>
+</html>
